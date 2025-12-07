@@ -1,0 +1,8 @@
+{
+    "/whatsapp-bulk-sender-api": {
+        "target": "http://161.132.53.229:7077",
+        "secure": false,
+        "changeOrigin": true,
+        "logLevel": "debug"
+    }
+}
