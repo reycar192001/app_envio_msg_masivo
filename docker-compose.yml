@@ -1,0 +1,9 @@
+services:
+  front-envio-masivo:
+    image: angular-frontend:latest
+    build:
+      context: ./front-envio-masivo
+      dockerfile: Dockerfile
+    ports:
+      - "4202:80"
+    restart: always

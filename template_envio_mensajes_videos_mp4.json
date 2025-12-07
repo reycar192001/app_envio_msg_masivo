@@ -1,0 +1,317 @@
+{
+  "name": "template_envio_mensajes_videos_mp4",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1Q4IklpGY1Y0NFPPSmiPE5JfDBCH0j7yw",
+            "mode": "list",
+            "cachedResultName": "videos-clinica",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1Q4IklpGY1Y0NFPPSmiPE5JfDBCH0j7yw"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -288,
+        -32
+      ],
+      "id": "a1f7239c-aca3-4621-a514-15568d1d176f",
+      "name": "Search files and folders",
+      "executeOnce": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "cro7460nrdWhmtTa",
+          "name": "Google Drive account qallpa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "operation": "share",
+        "folderNoRootId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone",
+            "allowFileDiscovery": true
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -112,
+        -32
+      ],
+      "id": "b37c3769-136f-4115-b4fa-389403936941",
+      "name": "Share folder",
+      "executeOnce": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "cro7460nrdWhmtTa",
+          "name": "Google Drive account qallpa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://161.132.53.229:7077/whatsapp-bulk-sender-api/api/envio/whatsapp-media-grupal-queue",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Basic dXNlcnRlc3Q6VSRlcnRlc3QyMDI0Iw=="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"from\": \"CLINICA ABC\",\n  \"channel\": \"WHATSAPP\",\n  \"number\": \"{{ $('Webhook').item.json.body.telefono.replace(/\\s/g, '') }}\",\n  \"files\": [\n    {\n      \"mediatype\": \"video\",\n      \"mimetype\": \"{{ $('Webhook').item.json.body.telefono.replace(/\\s/g, '') + \"_\" + (new Date()).toLocaleString(\"sv-SE\", { timeZone: \"America/Lima\" }).replace(/[- :]/g, \"\").slice(0,14) + \"_\" + ($('Upload file').item.json.name) }}\",\n      \"caption\": \"{{ $('Upload file').item.json.name }}\",\n      \"media\": \"https://drive.google.com/uc?export=download&id={{ $('Upload file').item.json.id }}\",\n      \"fileName\": \"video.mp4\",\n      \"delay\": 1000\n    }\n  ]\n}\n ",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        64,
+        -32
+      ],
+      "id": "0d74d454-4f80-4edc-8cfe-11e9c1531506",
+      "name": "HTTP Request1",
+      "alwaysOutputData": false,
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "4b3a5b7f-c345-4ca6-aed7-8f1c110c22d3",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -640,
+        -32
+      ],
+      "id": "41d6631e-d575-4c03-b164-b02cf64a10a1",
+      "name": "Webhook",
+      "webhookId": "4b3a5b7f-c345-4ca6-aed7-8f1c110c22d3"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "video",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1Q4IklpGY1Y0NFPPSmiPE5JfDBCH0j7yw",
+          "mode": "list",
+          "cachedResultName": "videos-clinica",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Q4IklpGY1Y0NFPPSmiPE5JfDBCH0j7yw"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -480,
+        -32
+      ],
+      "id": "cdea9529-60c2-43b9-beef-f05ec82cff32",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "cro7460nrdWhmtTa",
+          "name": "Google Drive account qallpa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Upload file').item.json.id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1ilvTrtrsxXsTb95AxNi6GD25lKUbNQaD",
+          "mode": "list",
+          "cachedResultName": "procesados",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1ilvTrtrsxXsTb95AxNi6GD25lKUbNQaD"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        240,
+        -32
+      ],
+      "id": "6250810e-2bf9-455e-a1c3-e9632637d645",
+      "name": "Move file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "cro7460nrdWhmtTa",
+          "name": "Google Drive account qallpa"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "ronifiis.app.n8n.cloud",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+            "content-length": "2100437",
+            "accept": "application/json, text/plain, */*",
+            "accept-encoding": "gzip, br",
+            "accept-language": "es-US,es-419;q=0.9,es;q=0.8,en;q=0.7",
+            "cache-control": "no-cache",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "38.19.228.73",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "PE",
+            "cf-ray": "9aa0ec33c522203c-EZE",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "multipart/form-data; boundary=----WebKitFormBoundaryf0n5NgKaERpNQb2T",
+            "origin": "http://localhost:4200",
+            "pragma": "no-cache",
+            "priority": "u=1, i",
+            "referer": "http://localhost:4200/",
+            "sec-ch-ua": "\"Chromium\";v=\"142\", \"Google Chrome\";v=\"142\", \"Not_A Brand\";v=\"99\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "cross-site",
+            "x-forwarded-for": "38.19.228.73, 198.41.231.16",
+            "x-forwarded-host": "ronifiis.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-81-6b7d5f4f4f-sgbgc",
+            "x-is-trusted": "yes",
+            "x-real-ip": "38.19.228.73"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "telefono": "51934801388"
+          },
+          "webhookUrl": "https://ronifiis.app.n8n.cloud/webhook/4b3a5b7f-c345-4ca6-aed7-8f1c110c22d3",
+          "executionMode": "production"
+        },
+        "binary": {
+          "video": {
+            "mimeType": "video/mp4",
+            "fileType": "video",
+            "fileExtension": "mp4",
+            "data": "filesystem-v2",
+            "fileName": "prueba2.mp4",
+            "id": "filesystem-v2:workflows/uzdN4vWj6OO7wMUx/executions/temp/binary_data/6bac1075-a744-4d9a-a548-6dea8ef6417d",
+            "fileSize": "2.1 MB"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Share folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share folder": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Move file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "06253109-35ca-415d-aafb-2a3ab4901481",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "33651b773aa2abd5ec72300b7d1fbbcfa5f653b307815b3134e5467893455fb7"
+  },
+  "id": "uzdN4vWj6OO7wMUx",
+  "tags": []
+}
